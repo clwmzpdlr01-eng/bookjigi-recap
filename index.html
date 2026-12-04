@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BOOK지기 RECAP | 2023 — 2026</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- html2canvas for PNG Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Tone.js for Built-in Lo-Fi Ambient BGM -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111114',
+            charcoal: '#1C1C21',
+            cream: '#F6F3EB',
+            lime: '#C8F560',
+            coral: '#FF5E3A',
+            lavender: '#C7B8FF',
+            cobalt: '#3B66F5',
+            amber: '#FFB830'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: #09090B;
+      font-family: 'Pretendard', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Subtle Paper Texture Overlay */
+    .paper-grain::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 40;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* 9:16 Story Frame */
+    .story-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 100dvh;
+      max-height: 760px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (min-width: 640px) {
+      .story-frame {
+        height: 92dvh;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* Slide Transitions */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 44px 22px 24px 22px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Staggered Entrance Animations */
+    .slide.active .anim-up {
+      animation: slideUpFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide.active .delay-1 { animation-delay: 0.08s; }
+    .slide.active .delay-2 { animation-delay: 0.16s; }
+    .slide.active .delay-3 { animation-delay: 0.24s; }
+    .slide.active .delay-4 { animation-delay: 0.32s; }
+
+    .anim-up {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    @keyframes slideUpFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Floating Cover Cascade on Slide 1 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot)); }
+      50% { transform: translateY(-7px) rotate(var(--rot)); }
+    }
+
+    .floating-cover {
+      animation: floatSlow 4.5s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    /* Bookshelf Fill Animation on Slide 3 */
+    .slide.active .shelf-fill {
+      animation: expandWidth 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+
+    @keyframes expandWidth {
+      to { transform: scaleX(1); }
+    }
+
+    /* Custom Scrollbar for Bookshelf Modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+    }
+
+    /* Hide UI elements during PNG capture */
+    .capturing .no-capture {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Story Container -->
+  <div id="storyApp" class="story-frame paper-grain bg-ink text-cream select-none">
+
+    <!-- Top Segmented Progress Bars -->
+    <div id="progressContainer" class="no-capture absolute top-0 left-0 right-0 z-50 flex gap-1 px-4 pt-3.5 pb-2 bg-gradient-to-b from-black/50 to-transparent">
+      <!-- 10 Progress segments injected by JS -->
+    </div>
+
+    <!-- Top Controls (Brand, BGM Toggle, Slide Counter, Auto-play Toggle) -->
+    <div class="no-capture absolute top-7 left-4 right-4 z-50 flex items-center justify-between text-xs font-semibold tracking-tight opacity-90">
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md text-white">
+        <span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+        <span>BOOK지기 RECAP</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="bgmToggleBtn" title="배경음악 켜기/끄기" class="px-2.5 py-1 rounded-full bg-black/30 hover:bg-black/45 backdrop-blur-md text-white transition flex items-center gap-1 cursor-pointer">
+          <span id="bgmIcon" class="text-[11px]">🔇</span>
+          <span id="bgmText" class="text-[11px]">BGM</span>
+        </button>
+        <span id="slideCounter" class="px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md text-white font-mono text-[11px]">1 / 10</span>
+        <button id="autoPlayBtn" title="자동 넘김 전환" class="px-2.5 py-1 rounded-full bg-black/30 hover:bg-black/45 backdrop-blur-md text-white transition flex items-center gap-1 cursor-pointer">
+          <span id="autoPlayIcon" class="text-[10px]">▶</span>
+          <span id="autoPlayText" class="text-[11px]">자동</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Touch / Click Tap Zones -->
+    <div id="tapPrev" class="no-capture absolute inset-y-16 left-0 w-[28%] z-30 cursor-pointer" title="이전 슬라이드"></div>
+    <div id="tapNext" class="no-capture absolute inset-y-16 right-0 w-[72%] z-30 cursor-pointer" title="다음 슬라이드"></div>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 1: COVER (오프닝) -->
+    <!-- ===================================================================== -->
+    <section class="slide active bg-ink text-cream justify-between" data-slide="0">
+      <div class="mt-8 anim-up">
+        <div class="inline-block px-3 py-1 rounded-full bg-lime text-ink font-extrabold text-xs tracking-wider uppercase mb-3">
+          2023.11 — 2026.12 ARCHIVE
+        </div>
+        <h1 class="text-[44px] leading-[1.03] font-black tracking-tight text-cream">
+          BOOK지기<br/>
+          <span class="text-lime">RECAP</span>
+        </h1>
+        <p class="mt-3 text-sm font-medium text-cream/80 leading-snug">
+          우리가 함께 넘긴 <strong class="text-white font-bold">1,121일</strong>의 페이지,<br/>
+          42권의 책이 쌓아 올린 우리의 독서 결산
+        </p>
+      </div>
+
+      <!-- Floating Book Cover Collage -->
+      <div id="coverCollage" class="relative my-auto h-[290px] w-full anim-up delay-1">
+        <!-- Populated dynamically with actual Kyobo book covers -->
+      </div>
+
+      <div class="anim-up delay-2 flex items-center justify-between pt-2 border-t border-white/15 text-xs text-cream/65">
+        <span>화면을 탭하여 결산 시작하기</span>
+        <span class="font-bold text-lime">10 PAGES →</span>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 2: TOTAL BOOKS & NATIONAL READING COMPARISON (함께 펼친 기록) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-cream text-ink justify-between" data-slide="1">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-ink text-lime font-bold text-xs tracking-wide mb-2.5">
+          READING SCALE
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          1,121일 동안<br/>
+          함께 펼친 42권의 책
+        </h2>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3">
+        <!-- Main Stat Card -->
+        <div class="anim-up delay-1 bg-ink text-cream rounded-3xl p-5">
+          <div class="flex items-baseline justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-lime uppercase tracking-wider mb-1">TOTAL SELECTED BOOKS</div>
+              <div class="text-[42px] font-black leading-none">42<span class="text-xl font-extrabold ml-1 text-lime">권</span></div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-cream/70">연평균 선정</div>
+              <div class="text-2xl font-black text-white">14권</div>
+            </div>
+          </div>
+          <p class="mt-2.5 text-xs text-cream/70">
+            2023.11.27 첫 모임부터 2026.12.22까지<br/>
+            평균 <strong class="text-white">26일마다</strong> 새로운 책 한 권을 함께 펼쳤습니다.
+          </p>
+        </div>
+
+        <!-- National Average Comparison Box -->
+        <div class="anim-up delay-2 bg-lime text-ink rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-black uppercase tracking-tight">대한민국 성인 연평균 독서량 비교</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-ink text-lime text-xs font-black">약 3.5배</span>
+          </div>
+
+          <!-- Bar Comparison -->
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs font-extrabold mb-1">
+                <span>BOOK지기 연평균 선정</span>
+                <span>연 14.0권</span>
+              </div>
+              <div class="w-full h-3.5 bg-ink/15 rounded-full overflow-hidden">
+                <div class="h-full bg-ink rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold opacity-75 mb-1">
+                <span>성인 연평균 독서량 (문체부 통계)</span>
+                <span>연 3.9권</span>
+              </div>
+              <div class="w-full h-3.5 bg-ink/15 rounded-full overflow-hidden">
+                <div class="h-full bg-ink/45 rounded-full" style="width: 28%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up delay-3 bg-ink/5 rounded-2xl p-3 text-center text-xs font-semibold text-ink/80">
+        “혼자였다면 쉽게 지나쳤을 42개의 세계를 함께 탐색했어요.”
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 3: PAGE COUNT & BOOKSHELF FILL (누적 페이지 & 책장 채우기) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-ink text-cream justify-between" data-slide="2">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-coral text-white font-bold text-xs tracking-wide mb-2.5">
+          PAGE & BOOKSHELF
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          우리가 넘긴 페이지로<br/>
+          책장을 채운다면?
+        </h2>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3.5">
+        <!-- Total Pages Highlight -->
+        <div class="anim-up delay-1 bg-charcoal border border-white/10 rounded-3xl p-5">
+          <div class="text-xs font-bold text-lime mb-1">42권 누적 분량 (권당 평균 290쪽 기준)</div>
+          <div class="text-[42px] font-black text-white leading-none tracking-tight">
+            약 12,180<span class="text-xl font-extrabold ml-1 text-lime">페이지</span>
+          </div>
+          <p class="text-xs text-cream/70 mt-2">
+            A4 용지 <strong class="text-white">약 24묶음(12,000장)</strong>과 맞먹는 방대한 텍스트입니다.
+          </p>
+        </div>
+
+        <!-- Horizontal Bookshelf Visualization (1.5 Shelves Filled) -->
+        <div class="anim-up delay-2 bg-charcoal border border-white/10 rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold text-cream">표준 책장(가로 80cm) 기준</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-coral text-white text-xs font-black">약 1.5칸 가득</span>
+          </div>
+
+          <!-- Shelf Row 1 (Full 100%) -->
+          <div class="mb-2.5">
+            <div class="flex justify-between text-[10px] text-cream/55 mb-1 font-mono">
+              <span>1단 책장 (28권)</span>
+              <span>100% 채움</span>
+            </div>
+            <div class="w-full h-11 bg-ink rounded-lg p-1 border-b-4 border-amber/70 flex items-end gap-[2px] overflow-hidden">
+              <div id="shelfRow1" class="shelf-fill w-full h-full flex items-end gap-[2px]"></div>
+            </div>
+          </div>
+
+          <!-- Shelf Row 2 (50% Filled) -->
+          <div>
+            <div class="flex justify-between text-[10px] text-cream/55 mb-1 font-mono">
+              <span>2단 책장 (14권)</span>
+              <span>50% 진행 중</span>
+            </div>
+            <div class="w-full h-11 bg-ink rounded-lg p-1 border-b-4 border-amber/70 flex items-end gap-[2px] overflow-hidden">
+              <div id="shelfRow2" class="shelf-fill w-1/2 h-full flex items-end gap-[2px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up delay-3 bg-white/5 rounded-2xl px-4 py-3 text-center text-xs text-cream/75">
+        나란히 꽂으면 <strong class="text-lime">약 1.5칸의 책장</strong>이 BOOK지기의 이야기로 채워집니다.
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 4: STEADY BOOK LEADERS 2024-2026 (3년 연속 개근 북리더 5인) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-cream text-ink justify-between" data-slide="3">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-cobalt text-white font-bold text-xs tracking-wide mb-2.5">
+          STEADY LEADERS
+        </span>
+        <h2 class="text-[29px] leading-[1.15] font-black tracking-tight">
+          2024 — 2026<br/>
+          꾸준히 모임을 이끈 5인
+        </h2>
+        <p class="text-xs text-ink/70 mt-1">3년 내내 한 해도 거르지 않고 발제를 맡아준 북리더들</p>
+      </div>
+
+      <div id="steadyLeadersList" class="my-auto flex flex-col gap-2 anim-up delay-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="anim-up delay-2 bg-ink text-cream rounded-2xl p-3 text-center text-xs font-medium">
+        ※ 돌아가며 발제를 맡아준 <strong class="text-lime">총 14명의 북리더</strong> 덕분에 모임이 이어졌습니다.
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 5: FAVORITE DAY & SEASON (가장 자주 모인 시간) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-lavender text-ink justify-between" data-slide="4">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-ink text-cream font-bold text-xs tracking-wide mb-2.5">
+          CALENDAR RHYTHM
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          우리가 가장 자주<br/>
+          책장을 펼친 순간
+        </h2>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3.5">
+        <!-- Weekday Bar Chart -->
+        <div class="bg-cream rounded-3xl p-4 shadow-sm anim-up delay-1">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-ink/60">최애 모임 요일</div>
+              <div class="text-2xl font-black text-ink">화요일 <span class="text-sm font-bold text-cobalt">(12회 · 29%)</span></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-lime text-ink text-xs font-extrabold">2위 목요일 (9회)</span>
+          </div>
+
+          <div id="weekdayChart" class="grid grid-cols-7 gap-2 items-end h-24 pt-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Season Breakdown -->
+        <div class="bg-ink text-cream rounded-3xl p-4 anim-up delay-2">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <div class="text-[11px] font-bold text-lime">가장 풍성했던 계절</div>
+              <div class="text-xl font-black">가을 (9월 — 11월)</div>
+            </div>
+            <span class="text-2xl font-black text-lime">12권</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <div class="text-cream/60 text-[10px]">봄 (3-5월)</div>
+              <div class="font-extrabold text-sm mt-0.5">10권</div>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <div class="text-cream/60 text-[10px]">여름 (6-8월)</div>
+              <div class="font-extrabold text-sm mt-0.5">11권</div>
+            </div>
+            <div class="bg-lime text-ink rounded-xl py-2 px-1 font-black">
+              <div class="text-[10px] opacity-80">가을 (9-11월)</div>
+              <div class="text-sm mt-0.5">12권 ★</div>
+            </div>
+            <div class="bg-white/10 rounded-xl py-2 px-1">
+              <div class="text-cream/60 text-[10px]">겨울 (12-2월)</div>
+              <div class="font-extrabold text-sm mt-0.5">9권</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="anim-up delay-3 text-center text-xs font-bold text-ink/75">
+        선선한 가을밤과 화요일 저녁, 어김없이 책과 함께했습니다.
+      </p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 6: OUR AGIT & GROUP SIZE (우리의 아지트 & 모임 규모) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-ink text-cream justify-between" data-slide="5">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber text-ink font-extrabold text-xs tracking-wide mb-2.5">
+          OUR SPOT & CREW
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          우리가 모인 공간,<br/>
+          함께 채운 테이블
+        </h2>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3.5">
+        <!-- Favorite Place Card -->
+        <div class="anim-up delay-1 bg-coral text-white rounded-3xl p-5 relative overflow-hidden">
+          <div class="text-xs font-extrabold uppercase tracking-wider opacity-90 mb-1">MOST VISITED SPOT</div>
+          <div class="text-[30px] font-black leading-tight tracking-tight">
+            시청역 맥도날드
+          </div>
+          <p class="mt-2 text-xs text-white/90 font-medium leading-relaxed">
+            퇴근 후 각자의 자리에서 모여<br/>
+            가장 편하게 책 이야기를 펼쳐 놓던 우리의 공식 아지트
+          </p>
+          <div class="absolute right-4 top-4 text-3xl opacity-90">🍔</div>
+        </div>
+
+        <!-- Group Size Range Card -->
+        <div class="anim-up delay-2 bg-charcoal border border-white/10 rounded-3xl p-5">
+          <div class="text-xs font-bold text-lime mb-3">모임 참여 인원 스펙트럼</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-ink rounded-2xl p-3.5 border border-white/10">
+              <div class="text-[11px] text-cream/60 font-bold">최소 인원</div>
+              <div class="text-3xl font-black text-white mt-0.5">3<span class="text-base font-bold ml-0.5 text-lime">명</span></div>
+              <div class="text-[11px] text-cream/70 mt-1">깊고 오붓한<br/>밀도 높은 대화</div>
+            </div>
+            <div class="bg-ink rounded-2xl p-3.5 border border-white/10">
+              <div class="text-[11px] text-cream/60 font-bold">최대 인원</div>
+              <div class="text-3xl font-black text-white mt-0.5">7<span class="text-base font-bold ml-0.5 text-coral">명</span></div>
+              <div class="text-[11px] text-cream/70 mt-1">테이블을 가득 채운<br/>풍성한 시선</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up delay-3 bg-white/5 rounded-2xl px-4 py-3 text-center text-xs text-cream/75">
+        3명의 깊은 수다부터 7명의 북적임까지, 언제나 딱 좋았던 온도
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 7: OUR INTERESTS — GENRE & TOPIC RANKING (우리의 주요 관심사) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-cream text-ink justify-between" data-slide="6">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-ink text-lime font-bold text-xs tracking-wide mb-2">
+          OUR INTERESTS
+        </span>
+        <h2 class="text-[29px] leading-[1.15] font-black tracking-tight">
+          BOOK지기의<br/>
+          주요 관심사 순위
+        </h2>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3">
+        <!-- Genre Ranking -->
+        <div class="bg-white border border-ink/10 rounded-3xl p-4 shadow-sm anim-up delay-1">
+          <div class="text-xs font-black text-cobalt uppercase mb-2.5">선호 장르 TOP 4</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">1위. 소설 · 문학 <span class="text-ink/50 font-semibold">(18권)</span></span>
+              <span class="px-2 py-0.5 rounded bg-lime font-black">43%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">2위. 에세이 <span class="text-ink/50 font-semibold">(12권)</span></span>
+              <span class="px-2 py-0.5 rounded bg-ink/10 font-extrabold">29%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">3위. 인문 · 심리 · 사회 <span class="text-ink/50 font-semibold">(8권)</span></span>
+              <span class="px-2 py-0.5 rounded bg-ink/10 font-extrabold">19%</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">4위. 신앙 · 영성 <span class="text-ink/50 font-semibold">(4권)</span></span>
+              <span class="px-2 py-0.5 rounded bg-ink/10 font-extrabold">9%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Topic / Keyword Ranking -->
+        <div class="bg-ink text-cream rounded-3xl p-4 anim-up delay-2">
+          <div class="text-xs font-black text-lime uppercase mb-2.5">가장 많이 탐구한 주제 TOP 4</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-start gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-lime text-ink font-black text-[10px] shrink-0">1위</span>
+              <div>
+                <div class="font-extrabold text-white">관계와 대화의 기술</div>
+                <div class="text-[10px] text-cream/65">《말 그릇》, 《아무도 상처받지 않는 대화법》 등</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-coral text-white font-black text-[10px] shrink-0">2위</span>
+              <div>
+                <div class="font-extrabold text-white">사랑, 그리고 삶과 죽음</div>
+                <div class="text-[10px] text-cream/65">《사랑의 생애》, 《숨결이 바람이 될 때》 등</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-white/15 text-white font-bold text-[10px] shrink-0">3위</span>
+              <div>
+                <div class="font-extrabold text-white">일·미래 트렌드와 인간 심리</div>
+                <div class="text-[10px] text-cream/65">《시대예보》, 《클루지》, 《행복의 기원》 등</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="px-1.5 py-0.5 rounded bg-white/15 text-white font-bold text-[10px] shrink-0">4위</span>
+              <div>
+                <div class="font-extrabold text-white">신앙과 내면의 성찰</div>
+                <div class="text-[10px] text-cream/65">《하나님의 임재연습》, 《싯다르타》 등</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-up delay-3 text-center text-xs font-semibold text-ink/70">
+        사람과 관계에 대한 따뜻한 시선이 가장 돋보이는 책장입니다.
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 8: TOP REPEATED AUTHORS (유독 다시 찾은 작가들) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-ink text-cream justify-between" data-slide="7">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-lime text-ink font-extrabold text-xs tracking-wide mb-2">
+          MOST READ AUTHORS
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          BOOK지기가 유독<br/>
+          다시 찾은 작가들
+        </h2>
+        <p class="text-xs text-cream/70 mt-1">두 번 이상 선정된 공동 1위 작가 4인</p>
+      </div>
+
+      <div id="topAuthorsContainer" class="my-auto flex flex-col gap-2 anim-up delay-1">
+        <!-- Populated by JS with 4 tied authors (김영하, 히가시노 게이고, 박완서, 조예은) -->
+      </div>
+
+      <div class="anim-up delay-2 text-center text-xs text-cream/60 font-medium">
+        총 38명의 작가를 만났고, 네 분의 작가는 두 번 초대했습니다.
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 9: 2027 NEW GENRE CHALLENGE (2027년 도전할 새로운 장르) -->
+    <!-- ===================================================================== -->
+    <section class="slide bg-cobalt text-white justify-between" data-slide="8">
+      <div class="mt-8 anim-up">
+        <span class="inline-block px-3 py-1 rounded-full bg-lime text-ink font-extrabold text-xs tracking-wide mb-2.5">
+          NEXT CHAPTER 2027
+        </span>
+        <h2 class="text-[30px] leading-[1.15] font-black tracking-tight">
+          2027년 도전해 볼<br/>
+          새로운 장르 추천
+        </h2>
+        <p class="text-xs text-white/80 mt-1.5">지난 42권 동안 한 번도 펼쳐보지 않은 미개척 분야</p>
+      </div>
+
+      <div class="my-auto flex flex-col gap-3.5">
+        <!-- Challenge 1: Poetry -->
+        <div class="anim-up delay-1 bg-ink text-cream rounded-3xl p-5 border border-white/15 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-lime text-ink text-[11px] font-black">도전 1순위 · 0권 기록</span>
+            <span class="text-2xl">✍️</span>
+          </div>
+          <h3 class="text-2xl font-black text-white">시집 (Poetry)</h3>
+          <p class="text-xs text-cream/75 mt-2 leading-relaxed">
+            소설과 에세이의 긴 호흡에서 잠시 벗어나, 짧은 시 한 편을 소리 내어 읽고 각자의 여백과 감상을 나누는 낭독 모임
+          </p>
+        </div>
+
+        <!-- Challenge 2: Graphic Novel -->
+        <div class="anim-up delay-2 bg-cream text-ink rounded-3xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-coral text-white text-[11px] font-black">도전 2순위 · 시각 문학</span>
+            <span class="text-2xl">🎨</span>
+          </div>
+          <h3 class="text-2xl font-black text-ink">그래픽노블 (Graphic Novel)</h3>
+          <p class="text-xs text-ink/75 mt-2 leading-relaxed">
+            글과 그림이 결합된 만화 형식의 문학 작품! 장면의 연출과 색감, 여백의 미까지 함께 이야기하는 색다른 독서 경험
+          </p>
+        </div>
+      </div>
+
+      <div class="anim-up delay-3 bg-white/15 rounded-2xl px-4 py-3 text-center text-xs font-bold">
+        2027년 BOOK지기의 첫 시집과 그래픽노블은 누가 고르게 될까요?
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 10: 2026 SUMMARY CARD (2026 요약) -->
+    <!-- ===================================================================== -->
+    <section id="finalSlide" class="slide bg-charcoal text-cream justify-between" data-slide="9">
+      <div class="mt-7 flex items-center justify-between anim-up">
+        <div>
+          <span class="text-[11px] font-extrabold tracking-widest text-lime uppercase">2026.01 — 2026.12 RECAP</span>
+          <h2 class="text-2xl font-black tracking-tight text-white">2026 BOOK지기 요약</h2>
+        </div>
+        <button id="openBookshelfBtn" class="no-capture relative z-40 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold text-lime transition cursor-pointer">
+          📚 전체 42권 보기
+        </button>
+      </div>
+
+      <!-- 2026 13-Book Cover Grid -->
+      <div class="my-auto bg-ink rounded-2xl p-3 border border-white/10 anim-up delay-1">
+        <div class="flex items-center justify-between text-[10px] font-bold text-cream/65 mb-2 px-0.5">
+          <span>2026년 함께 펼친 책 컬렉션</span>
+          <span class="text-lime font-extrabold">TOTAL 13 BOOKS</span>
+        </div>
+        <div id="miniMosaicGrid" class="grid grid-cols-7 gap-1.5">
+          <!-- 13 miniature 2026 book covers injected by JS -->
+        </div>
+      </div>
+
+      <!-- 2026 Key Stats Pills -->
+      <div class="grid grid-cols-2 gap-2 text-xs anim-up delay-2">
+        <div class="bg-lime text-ink rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-extrabold opacity-75">2026 함께 펼친 책</span>
+          <span class="font-black text-sm mt-0.5">총 13권 (성인 평균 3.3배)</span>
+        </div>
+        <div class="bg-coral text-white rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-extrabold opacity-85">2026 평균 모임 인원</span>
+          <span class="font-black text-sm mt-0.5">평균 5.2명 (3~7명)</span>
+        </div>
+        <div class="bg-white/10 text-cream rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold text-lime">2026 최애 계절 & 요일</span>
+          <span class="font-extrabold text-xs mt-0.5">가을(4권) · 화요일(5회)</span>
+        </div>
+        <div class="bg-white/10 text-cream rounded-xl p-2.5 flex flex-col">
+          <span class="text-[10px] font-bold text-lavender">2026 핵심 키워드</span>
+          <span class="font-extrabold text-xs mt-0.5 truncate">성찰 · 사랑 · 일상의 문학</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Hidden on PNG Capture) -->
+      <div class="no-capture relative z-40 flex gap-2 pt-1 anim-up delay-3">
+        <button id="downloadBtn" class="flex-1 py-3 px-4 rounded-2xl bg-lime hover:brightness-105 active:scale-[0.99] text-ink font-black text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shadow-lg">
+          <span>📥 2026 요약 카드 저장</span>
+        </button>
+        <button id="restartBtn" class="py-3 px-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition cursor-pointer" title="처음부터 다시 보기">
+          ↺
+        </button>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="no-capture fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-lime text-ink font-extrabold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+      이미지가 저장되었습니다!
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: FULL 42-BOOK ARCHIVE LIST -->
+    <!-- ===================================================================== -->
+    <div id="bookshelfModal" class="no-capture fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex-col p-4 sm:p-6">
+      <div class="max-w-md w-full mx-auto bg-charcoal border border-white/15 rounded-3xl flex flex-col h-full max-h-[85dvh] overflow-hidden">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-black text-white">BOOK지기 42권 전체 책장</h3>
+            <p class="text-[11px] text-cream/60">2023.11 — 2026.12 선정 도서 아카이브</p>
+          </div>
+          <button id="closeModalBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <!-- Year Filter Pills -->
+        <div id="yearFilters" class="px-4 py-2.5 flex gap-1.5 border-b border-white/10 bg-ink/40 overflow-x-auto">
+          <button data-year="ALL" class="year-pill shrink-0 px-3 py-1 rounded-full text-xs font-extrabold bg-lime text-ink cursor-pointer">전체 (42)</button>
+          <button data-year="2023" class="year-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-cream cursor-pointer">2023 (2)</button>
+          <button data-year="2024" class="year-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-cream cursor-pointer">2024 (15)</button>
+          <button data-year="2025" class="year-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-cream cursor-pointer">2025 (12)</button>
+          <button data-year="2026" class="year-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-cream cursor-pointer">2026 (13)</button>
+        </div>
+
+        <!-- Scrollable Book List -->
+        <div id="modalBookList" class="flex-1 overflow-y-auto custom-scroll p-4 grid grid-cols-3 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Complete 42-Book Dataset from BOOK지기 아카이브
+    const BOOKS_DATA = [
+      { id: 1, session: "1회", date: "2023-11-27", leader: "주하영", title: "왜 일하는가", author: "이나모리 가즈오", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791130637037.jpg" },
+      { id: 2, session: "2회", date: "2023-12-28", leader: "범인은 바로", title: "기후변화, 그게 좀 심각합니다", author: "빌 맥과이어", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788963724195.jpg" },
+      { id: 3, session: "3회", date: "2024-01-14", leader: "박수아", title: "비울수록 사람을 더 채우는 말 그릇", author: "김윤나", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791185952987.jpg" },
+      { id: 4, session: "4회", date: "2024-02-12", leader: "익명", title: "눈부신 안부", author: "백수린", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788954699372.jpg" },
+      { id: 5, session: "5회", date: "2024-03-10", leader: "머리 빗는 네오", title: "시대예보: 핵개인의 시대", author: "송길영", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791170610359.jpg" },
+      { id: 6, session: "6회", date: "2024-04-01", leader: "비옷입은 튜브", title: "용의자 X의 헌신", author: "히가시노 게이고", cover: "https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9788990982704.jpg" },
+      { id: 7, session: "7회", date: "2024-04-30", leader: "해피냥", title: "부자의 그릇", author: "이즈미 마사토", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791130633619.jpg" },
+      { id: 8, session: "9회", date: "2024-05-20", leader: "익명", title: "새가족반", author: "이정규", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791170832454.jpg" },
+      { id: 9, session: "10회", date: "2024-06-04", leader: "머리 빗는 네오", title: "퀴즈쇼", author: "김영하", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791191114348.jpg" },
+      { id: 10, session: "11회", date: "2024-07-02", leader: "건방진 제이지", title: "조정민의 답답답", author: "조정민", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788953143227.jpg" },
+      { id: 11, session: "12회", date: "2024-07-15", leader: "익명", title: "살림 비용", author: "데버라 리비", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791190292092.jpg" },
+      { id: 12, session: "13회", date: "2024-08-01", leader: "범인은 바로", title: "다르지만 다르지않습니다", author: "류승연", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788946420922.jpg" },
+      { id: 13, session: "14회", date: "2024-09-25", leader: "비옷입은 튜브", title: "제정신이라는 착각", author: "필리프 슈테르처", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788934950998.jpg" },
+      { id: 14, session: "15회", date: "2024-10-18", leader: "머리 빗는 네오", title: "여행의 이유", author: "김영하", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791191114591.jpg" },
+      { id: 15, session: "16회", date: "2024-11-05", leader: "숨니", title: "클루지", author: "개리 마커스", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788901272085.jpg" },
+      { id: 16, session: "17회", date: "2024-11-26", leader: "기타치는 튜브", title: "심판", author: "베르나르 베르베르", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788932920405.jpg" },
+      { id: 17, session: "18회", date: "2024-12-17", leader: "익명", title: "행복의 기원", author: "서은국", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791171175864.jpg" },
+      { id: 18, session: "19회", date: "2025-01-22", leader: "머리 빗는 네오", title: "누구나 한번은 리더가 된다", author: "최익성 · 박성우", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788953121300.jpg" },
+      { id: 19, session: "20회", date: "2025-02-12", leader: "북지기", title: "아무도 상처받지 않는 대화법", author: "이와이 도시노리 · 하야시 겐타로", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791198476494.jpg" },
+      { id: 20, session: "21회", date: "2025-03-28", leader: "기타치는 튜브", title: "우연은 비켜가지 않는다", author: "줄리언 반스", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791130655925.jpg" },
+      { id: 21, session: "22회", date: "2025-04-15", leader: "범인은 바로", title: "70세 사망법안 가결", author: "가키야 미우", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788976047113.jpg" },
+      { id: 22, session: "23회", date: "2025-06-11", leader: "비옷입은 튜브", title: "젊은작가상 수상작품집(2025)", author: "백온유 외 6인", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791141602024.jpg" },
+      { id: 23, session: "24회", date: "2025-07-03", leader: "해피냥", title: "칵테일,러브,좀비", author: "조예은", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791190174756.jpg" },
+      { id: 24, session: "25회", date: "2025-07-17", leader: "머리 빗는 네오", title: "사랑을 무게로 안느끼게", author: "박완서", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788933872352.jpg" },
+      { id: 25, session: "26회", date: "2025-08-22", leader: "익명", title: "취미는 사생활", author: "장진영", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791167372895.jpg" },
+      { id: 26, session: "27회", date: "2025-09-15", leader: "해피냥", title: "온 세계가 마을로 온 날", author: "짐 디피디", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791187038788.jpg" },
+      { id: 27, session: "28회", date: "2025-10-21", leader: "숨니", title: "놓치는 아이 심리 다독이는 부모 마음", author: "김영아", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791165347253.jpg" },
+      { id: 28, session: "29회", date: "2025-11-25", leader: "김망고", title: "숨결이 바람이 될 때", author: "폴 칼라니티", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788965961956.jpg" },
+      { id: 29, session: "30회", date: "2025-12-18", leader: "비옷입은 튜브", title: "사랑의 생애", author: "이승우", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788959134823.jpg" },
+      { id: 30, session: "31회", date: "2026-01-22", leader: "숨니", title: "이적의 단어들", author: "이적", cover: "https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9788934978831.jpg" },
+      { id: 31, session: "32회", date: "2026-02-13", leader: "김망고", title: "트로피컬 나이트", author: "조예은", cover: "https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/9791160408331.jpg" },
+      { id: 32, session: "33회", date: "2026-03-12", leader: "머리 빗는 네오", title: "우리는 왜 선물을 줄 때 기쁨을 느끼는가", author: "지카우치 유타", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791191716405.jpg" },
+      { id: 33, session: "34회", date: "2026-04-14", leader: "토마토냥", title: "2분 30초 안에 음료가 나가지 않으면 생기는 일", author: "이상혁", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9791198321688.jpg" },
+      { id: 34, session: "35회", date: "2026-05-06", leader: "비옷입은 튜브", title: "그 많던 싱아는 누가 다 먹었을까?", author: "박완서", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788901296906.jpg" },
+      { id: 35, session: "36회", date: "2026-06-10", leader: "범인은 바로", title: "인어가 잠든 집", author: "히가시노 게이고", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788990982773.jpg" },
+      { id: 36, session: "37회", date: "2026-06-29", leader: "익명", title: "하나님의 임재연습", author: "로렌스 형제", cover: "https://contents.kyobobook.co.kr/sih/fit-in/200x0/pdt/9788953125964.jpg" },
+      { id: 37, session: "38회", date: "2026-07-22", leader: "해피냥", title: "안녕이라 그랬어", author: "김애란", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9791141602376.jpg" },
+      { id: 38, session: "35회", date: "2026-09-09", leader: "daisies", title: "싯다르타", author: "헤르만헤세", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9788937460586.jpg?t=2993946" },
+      { id: 39, session: "36회", date: "2026-09-29", leader: "(미정)", title: "고난사전", author: "허진열", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9791124565261.jpg?t=2993946" },
+      { id: 40, session: "37회", date: "2026-10-20", leader: "쥬닝", title: "날씨와 얼굴", author: "이슬아", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9791186602935.jpg?t=2993946" },
+      { id: 41, session: "38회", date: "2026-11-24", leader: "머리 빗는 네오", title: "진주", author: "장혜령", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9788954660211.jpg?t=2993946" },
+      { id: 42, session: "35회", date: "2026-12-22", leader: "익명", title: "예수님이라면 어떻게 하실까", author: "찰스 쉘던", cover: "https://contents.kyobobook.co.kr/sih/fit-in/400x0/pdt/9788944724206.jpg?t=2993946" }
+    ];
+
+    // Helper: Create Book Cover Image with Clean Fallback Card
+    function createCoverElement(book, className = "w-full h-full object-cover") {
+      const wrapper = document.createElement("div");
+      wrapper.className = "relative w-full h-full overflow-hidden bg-charcoal flex items-center justify-center";
+
+      const img = document.createElement("img");
+      img.crossOrigin = "anonymous";
+      img.src = book.cover;
+      img.alt = book.title;
+      img.loading = "lazy";
+      img.className = className;
+
+      img.onerror = () => {
+        wrapper.innerHTML = `
+          <div class="w-full h-full p-1.5 bg-gradient-to-br from-charcoal to-ink border border-white/15 flex flex-col justify-between text-left">
+            <span class="text-[8px] font-bold text-lime leading-tight line-clamp-2">${book.title}</span>
+            <span class="text-[7px] text-cream/60 truncate">${book.author}</span>
+          </div>
+        `;
+      };
+
+      wrapper.appendChild(img);
+      return wrapper;
+    }
+
+    // 1. Render Slide 1 Floating Cover Collage
+    function renderCoverCollage() {
+      const container = document.getElementById("coverCollage");
+      if (!container) return;
+      const featuredIndices = [0, 5, 13, 16, 23, 27, 34, 39];
+      const positions = [
+        { top: "3%", left: "4%", w: "74px", rot: "-8deg", delay: "0s" },
+        { top: "1%", left: "38%", w: "80px", rot: "5deg", delay: "0.4s" },
+        { top: "5%", right: "4%", w: "72px", rot: "9deg", delay: "0.8s" },
+        { top: "35%", left: "15%", w: "84px", rot: "4deg", delay: "0.2s" },
+        { top: "33%", right: "14%", w: "82px", rot: "-6deg", delay: "0.6s" },
+        { bottom: "4%", left: "6%", w: "74px", rot: "-5deg", delay: "1s" },
+        { bottom: "2%", left: "39%", w: "80px", rot: "-3deg", delay: "0.3s" },
+        { bottom: "5%", right: "6%", w: "74px", rot: "7deg", delay: "0.7s" }
+      ];
+
+      featuredIndices.forEach((bookIdx, i) => {
+        const book = BOOKS_DATA[bookIdx];
+        const pos = positions[i];
+        const card = document.createElement("div");
+        card.className = "floating-cover absolute aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/20";
+        card.style.width = pos.w;
+        if (pos.top) card.style.top = pos.top;
+        if (pos.bottom) card.style.bottom = pos.bottom;
+        if (pos.left) card.style.left = pos.left;
+        if (pos.right) card.style.right = pos.right;
+        card.style.setProperty("--rot", pos.rot);
+        card.style.setProperty("--delay", pos.delay);
+
+        card.appendChild(createCoverElement(book));
+        container.appendChild(card);
+      });
+    }
+
+    // 2. Render Slide 3 Horizontal Bookshelf Spines (28 on Row 1, 14 on Row 2)
+    function renderHorizontalShelves() {
+      const row1 = document.getElementById("shelfRow1");
+      const row2 = document.getElementById("shelfRow2");
+      if (!row1 || !row2) return;
+      const colors = ["#C8F560", "#FF5E3A", "#F6F3EB", "#C7B8FF", "#3B66F5", "#FFB830"];
+
+      for (let i = 0; i < 42; i++) {
+        const spine = document.createElement("div");
+        const heightPct = 74 + ((i * 13) % 26);
+        spine.style.flex = "1";
+        spine.style.height = `${heightPct}%`;
+        spine.style.backgroundColor = colors[i % colors.length];
+        spine.style.borderRadius = "2px 2px 0 0";
+        if (i < 28) row1.appendChild(spine);
+        else row2.appendChild(spine);
+      }
+    }
+
+    // 3. Render Slide 4 Steady Leaders (2024-2026 3-Year Consecutive 5 Members)
+    function renderSteadyLeaders() {
+      const container = document.getElementById("steadyLeadersList");
+      if (!container) return;
+      const leaders = [
+        { name: "익명", count: "총 8회", years: ["24", "25", "26"], note: "24(4) · 25(2) · 26(2)", badgeColor: "bg-ink text-lime" },
+        { name: "머리 빗는 네오", count: "총 7회", years: ["24", "25", "26"], note: "24(3) · 25(2) · 26(2)", badgeColor: "bg-ink text-lime" },
+        { name: "비옷입은 튜브", count: "총 6회", years: ["24", "25", "26"], note: "24(2) · 25(2) · 26(2)", badgeColor: "bg-ink text-lime" },
+        { name: "해피냥", count: "총 4회", years: ["24", "25", "26"], note: "24(1) · 25(2) · 26(1)", badgeColor: "bg-ink text-lime" },
+        { name: "범인은 바로", count: "총 4회", years: ["23", "24", "25", "26"], note: "전 연도 개근!", badgeColor: "bg-cobalt text-white" }
+      ];
+
+      leaders.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "bg-white border border-ink/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between shadow-sm";
+
+        const yearPills = item.years.map(y =>
+          `<span class="px-1.5 py-0.5 rounded text-[10px] font-black ${y === '23' ? 'bg-cobalt text-white' : 'bg-lime text-ink'}">'${y}</span>`
+        ).join("");
+
+        row.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-sm text-ink">${item.name}</span>
+              <span class="text-[10px] text-ink/50 font-semibold">${item.note}</span>
+            </div>
+            <div class="flex items-center gap-1 mt-1">${yearPills}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-black ${item.badgeColor} shrink-0">${item.count}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // 4. Render Slide 5 Weekday Distribution Chart
+    function renderWeekdayChart() {
+      const container = document.getElementById("weekdayChart");
+      if (!container) return;
+      const dayLabels = ["월", "화", "수", "목", "금", "토", "일"];
+      const counts = [0, 0, 0, 0, 0, 0, 0];
+
+      BOOKS_DATA.forEach(b => {
+        const d = new Date(b.date + "T00:00:00");
+        const jsDay = d.getDay();
+        const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+        counts[monIdx]++;
+      });
+
+      const maxVal = Math.max(...counts);
+
+      dayLabels.forEach((label, idx) => {
+        const val = counts[idx];
+        const heightPct = Math.max(14, Math.round((val / maxVal) * 100));
+        const isTop = val === maxVal;
+
+        const col = document.createElement("div");
+        col.className = "flex flex-col items-center justify-end h-full gap-1";
+        col.innerHTML = `
+          <span class="text-[10px] font-extrabold ${isTop ? 'text-cobalt' : 'text-ink/50'}">${val}</span>
+          <div class="w-full rounded-t-lg transition-all duration-500 ${isTop ? 'bg-cobalt' : 'bg-ink/20'}" style="height: ${heightPct}%"></div>
+          <span class="text-xs font-extrabold ${isTop ? 'text-cobalt' : 'text-ink/70'}">${label}</span>
+        `;
+        container.appendChild(col);
+      });
+    }
+
+    // 5. Render Slide 8 Top Repeated Authors (All 4 Tied at 2 Selections)
+    function renderTopAuthors() {
+      const container = document.getElementById("topAuthorsContainer");
+      if (!container) return;
+      const topAuthors = [
+        {
+          name: "김영하",
+          badge: "2회 선정",
+          accent: "bg-lime text-ink",
+          books: [BOOKS_DATA[8], BOOKS_DATA[13]]
+        },
+        {
+          name: "히가시노 게이고",
+          badge: "2회 선정",
+          accent: "bg-coral text-white",
+          books: [BOOKS_DATA[5], BOOKS_DATA[34]]
+        },
+        {
+          name: "박완서",
+          badge: "2회 선정",
+          accent: "bg-lavender text-ink",
+          books: [BOOKS_DATA[23], BOOKS_DATA[33]]
+        },
+        {
+          name: "조예은",
+          badge: "2회 선정",
+          accent: "bg-amber text-ink",
+          books: [BOOKS_DATA[22], BOOKS_DATA[30]]
+        }
+      ];
+
+      topAuthors.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-charcoal border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5";
+
+        const titlesHtml = item.books.map(b => `<div class="truncate">• 《${b.title}》</div>`).join("");
+
+        const leftInfo = document.createElement("div");
+        leftInfo.className = "flex-1 min-w-0";
+        leftInfo.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-black ${item.accent}">${item.badge}</span>
+            <span class="text-sm font-black text-white truncate">${item.name}</span>
+          </div>
+          <div class="text-[10px] text-cream/75 leading-tight space-y-0.5">
+            ${titlesHtml}
+          </div>
+        `;
+
+        const coversBox = document.createElement("div");
+        coversBox.className = "flex items-center gap-1 shrink-0";
+        item.books.forEach(b => {
+          const thumb = document.createElement("div");
+          thumb.className = "w-9 h-13 aspect-[2/3] rounded overflow-hidden border border-white/15 shadow";
+          thumb.appendChild(createCoverElement(b));
+          coversBox.appendChild(thumb);
+        });
+
+        card.appendChild(leftInfo);
+        card.appendChild(coversBox);
+        container.appendChild(card);
+      });
+    }
+
+    // 6. Render Slide 10 2026 13-Book Cover Grid
+    function renderMiniMosaic() {
+      const grid = document.getElementById("miniMosaicGrid");
+      if (!grid) return;
+      const books2026 = BOOKS_DATA.filter(b => b.date.startsWith("2026"));
+      books2026.forEach(book => {
+        const cell = document.createElement("div");
+        cell.className = "aspect-[2/3] rounded-[4px] overflow-hidden bg-charcoal border border-white/10";
+        cell.appendChild(createCoverElement(book));
+        grid.appendChild(cell);
+      });
+    }
+
+    // 7. Render Modal Bookshelf List
+    function renderModalBooks(yearFilter = "ALL") {
+      const list = document.getElementById("modalBookList");
+      if (!list) return;
+      list.innerHTML = "";
+
+      const filtered = yearFilter === "ALL"
+        ? BOOKS_DATA
+        : BOOKS_DATA.filter(b => b.date.startsWith(yearFilter));
+
+      filtered.forEach(book => {
+        const item = document.createElement("div");
+        item.className = "flex flex-col gap-1";
+
+        const coverBox = document.createElement("div");
+        coverBox.className = "aspect-[2/3] w-full rounded-lg overflow-hidden border border-white/15 shadow-md";
+        coverBox.appendChild(createCoverElement(book));
+
+        const meta = document.createElement("div");
+        meta.innerHTML = `
+          <div class="flex items-center justify-between text-[9px] font-mono text-lime font-bold">
+            <span>${book.date.slice(2).replace(/-/g, ".")}</span>
+            <span class="text-cream/60 truncate max-w-[54px]">${book.leader}</span>
+          </div>
+          <div class="text-[11px] font-bold text-white leading-tight line-clamp-1" title="${book.title}">${book.title}</div>
+          <div class="text-[10px] text-cream/60 truncate">${book.author}</div>
+        `;
+
+        item.appendChild(coverBox);
+        item.appendChild(meta);
+        list.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // STORY NAVIGATION & PROGRESS ENGINE
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const totalSlides = slides.length;
+    let currentIdx = 0;
+    let isAutoPlay = false;
+    let autoTimer = null;
+    const AUTO_DURATION = 5500;
+
+    function initProgressBars() {
+      const container = document.getElementById("progressContainer");
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < totalSlides; i++) {
+        const bar = document.createElement("div");
+        bar.className = "flex-1 h-1 rounded-full bg-white/25 overflow-hidden cursor-pointer";
+        bar.innerHTML = `<div id="prog-${i}" class="h-full bg-white transition-all duration-300" style="width: ${i === 0 ? '100%' : '0%'}"></div>`;
+        bar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+        });
+        container.appendChild(bar);
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) {
+        stopAutoPlay();
+        index = totalSlides - 1;
+      }
+
+      currentIdx = index;
+
+      slides.forEach((s, i) => {
+        s.classList.toggle("active", i === currentIdx);
+        const prog = document.getElementById(`prog-${i}`);
+        if (prog) {
+          prog.style.width = i <= currentIdx ? "100%" : "0%";
+        }
+      });
+
+      const counterEl = document.getElementById("slideCounter");
+      if (counterEl) {
+        counterEl.textContent = `${currentIdx + 1} / ${totalSlides}`;
+      }
+
+      if (isAutoPlay) {
+        resetAutoTimer();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIdx < totalSlides - 1) {
+        goToSlide(currentIdx + 1);
+      } else {
+        stopAutoPlay();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIdx > 0) {
+        goToSlide(currentIdx - 1);
+      }
+    }
+
+    function resetAutoTimer() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        nextSlide();
+      }, AUTO_DURATION);
+    }
+
+    function startAutoPlay() {
+      isAutoPlay = true;
+      document.getElementById("autoPlayIcon").textContent = "❚❚";
+      document.getElementById("autoPlayText").textContent = "재생중";
+      resetAutoTimer();
+    }
+
+    function stopAutoPlay() {
+      isAutoPlay = false;
+      clearInterval(autoTimer);
+      document.getElementById("autoPlayIcon").textContent = "▶";
+      document.getElementById("autoPlayText").textContent = "자동";
+    }
+
+    // =========================================================================
+    // BUILT-IN WARM LO-FI AMBIENT BGM (Tone.js)
+    // =========================================================================
+    let isBgmPlaying = false;
+    let bgmInitialized = false;
+    let hasAttemptedAutoBgm = false;
+    let bgmLoop = null;
+
+    function initBgmSynth() {
+      if (bgmInitialized || typeof Tone === "undefined") return;
+
+      const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.45 }).toDestination();
+      const filter = new Tone.Filter(950, "lowpass").connect(reverb);
+
+      const synth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: "triangle" },
+        envelope: { attack: 0.4, decay: 0.8, sustain: 0.4, release: 2.2 },
+        volume: -16
+      }).connect(filter);
+
+      const melodySynth = new Tone.Synth({
+        oscillator: { type: "sine" },
+        envelope: { attack: 0.08, decay: 0.5, sustain: 0.1, release: 1.4 },
+        volume: -20
+      }).connect(reverb);
+
+      // Warm Lo-Fi Jazz Chord Progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+      const chords = [
+        { chord: ["F3", "A3", "C4", "E4"], melody: "A4" },
+        { chord: ["E3", "G3", "B3", "D4"], melody: "G4" },
+        { chord: ["D3", "F3", "A3", "C4"], melody: "F4" },
+        { chord: ["C3", "E3", "G3", "B3"], melody: "E4" }
+      ];
+
+      let step = 0;
+      bgmLoop = new Tone.Loop((time) => {
+        const current = chords[step % chords.length];
+        synth.triggerAttackRelease(current.chord, "1n", time);
+        melodySynth.triggerAttackRelease(current.melody, "4n", time + 0.75);
+        step++;
+      }, "1m");
+
+      Tone.Transport.bpm.value = 76;
+      bgmInitialized = true;
+    }
+
+    async function toggleBgm(forceStart = false) {
+      if (typeof Tone === "undefined") return;
+      initBgmSynth();
+
+      if (forceStart && isBgmPlaying) return;
+
+      const bgmIcon = document.getElementById("bgmIcon");
+      const bgmBtn = document.getElementById("bgmToggleBtn");
+
+      if (!isBgmPlaying) {
+        await Tone.start();
+        bgmLoop.start(0);
+        Tone.Transport.start();
+        isBgmPlaying = true;
+        if (bgmIcon) bgmIcon.textContent = "🎵";
+        if (bgmBtn) bgmBtn.classList.add("ring-1", "ring-lime");
+      } else {
+        Tone.Transport.pause();
+        isBgmPlaying = false;
+        if (bgmIcon) bgmIcon.textContent = "🔇";
+        if (bgmBtn) bgmBtn.classList.remove("ring-1", "ring-lime");
+      }
+    }
+
+    function autoStartBgmOnFirstTap() {
+      if (!hasAttemptedAutoBgm) {
+        hasAttemptedAutoBgm = true;
+        toggleBgm(true);
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("tapNext").addEventListener("click", () => {
+      autoStartBgmOnFirstTap();
+      nextSlide();
+    });
+
+    document.getElementById("tapPrev").addEventListener("click", () => {
+      autoStartBgmOnFirstTap();
+      prevSlide();
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToSlide(0);
+    });
+
+    document.getElementById("bgmToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      hasAttemptedAutoBgm = true;
+      toggleBgm();
+    });
+
+    document.getElementById("autoPlayBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoStartBgmOnFirstTap();
+      if (isAutoPlay) stopAutoPlay();
+      else startAutoPlay();
+    });
+
+    // Keyboard Navigation
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Touch Swipe Support
+    let touchStartX = 0;
+    const storyApp = document.getElementById("storyApp");
+    storyApp.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    storyApp.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        autoStartBgmOnFirstTap();
+        if (diff < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Modal Handlers
+    const modal = document.getElementById("bookshelfModal");
+    function openModal() {
+      stopAutoPlay();
+      renderModalBooks("ALL");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("openBookshelfBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openModal();
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+
+    document.querySelectorAll(".year-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".year-pill").forEach(b => {
+          b.className = "year-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-cream cursor-pointer";
+        });
+        btn.className = "year-pill shrink-0 px-3 py-1 rounded-full text-xs font-extrabold bg-lime text-ink cursor-pointer";
+        renderModalBooks(btn.dataset.year);
+      });
+    });
+
+    // PNG Export Handler with Fallback
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.opacity = "1";
+      setTimeout(() => {
+        toast.style.opacity = "0";
+      }, 2800);
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const target = document.getElementById("finalSlide");
+      storyApp.classList.add("capturing");
+      showToast("요약 카드 이미지를 생성 중입니다...");
+
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: "#1C1C21"
+        });
+        const link = document.createElement("a");
+        link.download = "2026_BOOK지기_요약.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("2026 요약 카드가 PNG로 저장되었습니다!");
+      } catch (err) {
+        try {
+          const fallbackCanvas = document.createElement("canvas");
+          fallbackCanvas.width = 820;
+          fallbackCanvas.height = 1460;
+          const ctx = fallbackCanvas.getContext("2d");
+
+          ctx.fillStyle = "#111114";
+          ctx.fillRect(0, 0, 820, 1460);
+
+          ctx.fillStyle = "#C8F560";
+          ctx.font = "900 30px Pretendard, sans-serif";
+          ctx.fillText("2026.01 — 2026.12 RECAP SUMMARY", 60, 110);
+
+          ctx.fillStyle = "#F6F3EB";
+          ctx.font = "900 68px Pretendard, sans-serif";
+          ctx.fillText("2026 BOOK지기 요약", 60, 195);
+
+          const cards = [
+            { bg: "#C8F560", fg: "#111114", label: "2026 함께 펼친 책", val: "총 13권 선정 (성인 연평균 3.9권의 3.3배)" },
+            { bg: "#FF5E3A", fg: "#FFFFFF", label: "2026 평균 모임 인원 & 아지트", val: "평균 5.2명 (최소 3명~최대 7명 · 시청역 맥도날드)" },
+            { bg: "#1C1C21", fg: "#F6F3EB", label: "2026 최애 계절 & 요일", val: "가장 많이 읽은 계절: 가을(4권) · 최애 요일: 화요일(5회)" },
+            { bg: "#C7B8FF", fg: "#111114", label: "2026 핵심 독서 무드", val: "내면의 성찰 · 사랑과 관계 · 일상의 문학" },
+            { bg: "#3B66F5", fg: "#FFFFFF", label: "2027년 도전할 새로운 장르", val: "시집 (Poetry) & 그래픽노블 (Graphic Novel)" }
+          ];
+
+          cards.forEach((c, idx) => {
+            const y = 260 + idx * 215;
+            ctx.fillStyle = c.bg;
+            ctx.beginPath();
+            ctx.roundRect(60, y, 700, 185, 28);
+            ctx.fill();
+
+            ctx.fillStyle = c.fg;
+            ctx.font = "800 26px Pretendard, sans-serif";
+            ctx.fillText(c.label, 95, y + 65);
+
+            ctx.font = "900 28px Pretendard, sans-serif";
+            ctx.fillText(c.val, 95, y + 125);
+          });
+
+          const link = document.createElement("a");
+          link.download = "2026_BOOK지기_요약.png";
+          link.href = fallbackCanvas.toDataURL("image/png");
+          link.click();
+          showToast("2026 요약 카드가 PNG로 저장되었습니다!");
+        } catch (fallbackErr) {
+          showToast("화면 캡처 기능을 이용해 저장해 주세요!");
+        }
+      } finally {
+        storyApp.classList.remove("capturing");
+      }
+    });
+
+    // Initialize All Components
+    window.addEventListener("DOMContentLoaded", () => {
+      initProgressBars();
+      renderCoverCollage();
+      renderHorizontalShelves();
+      renderSteadyLeaders();
+      renderWeekdayChart();
+      renderTopAuthors();
+      renderMiniMosaic();
+    });
+  </script>
+</body>
+</html>
